@@ -1,0 +1,929 @@
+# from selenium import webdriver
+# from selenium.webdriver.common.by import By
+# from selenium.webdriver.support import expected_conditions as EC
+# from selenium.webdriver.support.ui import WebDriverWait
+# import time
+# import random
+# import traceback
+# from selenium.webdriver.chrome.service import Service
+# from webdriver_manager.chrome import ChromeDriverManager
+# from selenium.webdriver.common.keys import Keys
+# import threading
+
+# # === Browser setup ===
+# chrome_options = webdriver.ChromeOptions()
+# chrome_options.add_experimental_option('debuggerAddress', 'localhost:9235')
+# driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=chrome_options)
+
+# # driver_lock = threading.Lock()
+
+# # === Utility functions ===
+# def clicker_(xpathe, timeout=15):
+#     """Click an element using XPath"""
+#     ele_ = WebDriverWait(driver, timeout).until(EC.element_to_be_clickable((By.XPATH, xpathe)))
+#     ele_.click()
+
+# def switch_to_frm(timeout=10):
+#     try:
+#         frame_element = WebDriverWait(driver, timeout).until(EC.presence_of_element_located((By.XPATH, '//iframe')))
+#         driver.switch_to.frame(frame_element)
+#         return True
+#     except Exception:
+#         print("switch_to_frm failed:")
+#         # print(traceback.format_exc())
+#         raise  
+#         # return False
+
+# def switch_left_(timeout=3):
+#     try:
+#         WebDriverWait(driver, timeout).until(EC.frame_to_be_available_and_switch_to_it((By.NAME, 'left')))
+#         # return True
+#     except Exception:
+#         # print("switch_left_ failed:")
+#         # return False
+#         raise  
+
+# def switch_right_(timeout=3):
+#     try:
+#         WebDriverWait(driver, timeout).until(EC.frame_to_be_available_and_switch_to_it((By.NAME, 'right')))
+#         # return True
+#     except Exception:
+#         print("switch_right_ failed:")
+#         # print(traceback.format_exc())
+#         raise  
+
+# # === Parameters ===
+# MIN_PER_HOUR=26
+# MAX_PER_HOUR_RANGE=27                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+# MAX_PER_HOUR=random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+# COOLDOWN_DURATION = 180
+# last_limit_update = time.time() 
+# disabled_ports = {}     
+
+# # === Enable all ports (list) ===
+# def enable_all_ports(ports):
+#     print(f"🟢 Enabling ports: {ports}")
+#     if not ports:
+#         print("⚠️ No ports to enable.")
+#         return False
+#     retries = 3
+#     for attempt in range(1, retries + 1):
+#         try:
+#             driver.switch_to.default_content()
+#             switch_to_frm()
+#             switch_left_()
+
+#             clicker_('(//li[contains(.,"Port Settings")])[last()]')
+
+#             driver.switch_to.default_content()
+#             switch_to_frm()
+#             switch_right_()
+#             select_ports_js(ports)
+#             # for port_number in ports:
+#             #     clicker_(f'(//div[@id="ID_GoipSmsPortConfigBox_Body"]'
+#             #              f'//table[@id="ID_TabGoipSmsPortAttrs"]/tbody/tr)[{port_number}]/td[1]/input')
+#             # time.sleep(0.5)
+
+#             # Enable
+#             try:
+#                 clicker_('(//input[@value="Enabled"])[1]') 
+#             except:
+#                 clicker_('(//input[@value="Enabled"])[2]')
+#             # time.sleep(1)
+
+#             print(f"✅ Successfully enabled ports {ports} on attempt {attempt}")
+#             return True
+#         except Exception:
+#             print(f"❌ Error on attempt {attempt} while enabling ports:")
+ 
+#     print("❌ Failed to enable ports after retries.")
+#     return False
+# def select_ports_js(ports):
+#     driver.execute_script("""
+#     let rows = document.querySelectorAll(
+#       '#ID_TabGoipSmsPortAttrs tbody tr'
+#     );
+#     arguments[0].forEach(idx => {
+#         let cb = rows[idx - 1].querySelector('input[type="checkbox"]');
+#         if (cb && !cb.checked) {
+#             cb.checked = true;
+#             cb.dispatchEvent(new Event('change', { bubbles: true }));
+#         }
+#     });
+#     """, ports)
+
+# def disable_ports(ports):
+#     # time.sleep(1)
+#     print(f"🚫 Disabling ports: {ports}")
+#     driver.switch_to.default_content()
+#     switch_to_frm()
+#     switch_left_()
+#     clicker_('(//li[contains(.,"Port Settings")])[last()]')
+
+#     driver.switch_to.default_content()
+#     switch_to_frm()
+#     switch_right_()
+#     select_ports_js(ports)
+#     # time.sleep(100)
+#     # for port_number in ports:
+#     #     clicker_(f'(//div[@id="ID_GoipSmsPortConfigBox_Body"]'
+#     #              f'//table[@id="ID_TabGoipSmsPortAttrs"]/tbody/tr)[{port_number}]/td[1]/input')
+#     clicker_('(//input[@value="Disabled"])[last()]')
+#     print(f"⏸️ Ports disabled: {ports}")
+#     # driver.switch_to.default_content()
+#     # switch_to_frm()
+#     # switch_left_()
+#     # retry__=0
+#     # while retry__<12:
+#     #     try:
+#     #         WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//li[contains(.,"SMS Statistics")]'))).click()
+#     #         break
+#     #     except:
+#     #         print(f'Trying {retry__}')
+#     #         retry__+=1
+#     #         time.sleep(2)
+            
+#     # driver.switch_to.default_content()
+#     # switch_to_frm()
+#     # switch_right_()
+
+#     # for port_number in ports:
+#     #     clicker_(f'(//div[@id="ID_SmsStatBox_Body"]//table[@id="ID_TabSmsStat"]/tbody/tr[not(contains(.,"Total"))])[{port_number}]/td[1]/input')
+#     #     time.sleep(0.2)
+#     # time.sleep(random.uniform(0.5, 1.0))
+#     # retry___=0
+#     # while retry___<3:
+#     #     try:
+#     #         WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.XPATH, '(//input[@value="Clear Data"])[1]'))).click()
+#     #         WebDriverWait(driver, 10).until(EC.alert_is_present())
+#     #         driver.switch_to.alert.accept()
+#     #         print("✅ Counts cleared for disabled ports.")
+#     #         break
+#     #     except:
+#     #         print("⚠️ Clear alert not found.")
+#     #         retry___+=1
+
+# def open_tabs():
+#     try:
+#         driver.switch_to.default_content()
+#     except:
+#         pass
+#     switch_to_frm()
+#     switch_left_()
+#     rety_=0
+#     while rety_<12:
+#         try:
+#             WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//span[contains(text(),"Status Information")]/ancestor::div[@class="menuHdr"]'))).click()
+#             time.sleep(1)
+#             WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//li[contains(.,"SMS Statistics")]'))).click()
+#             break
+#         except:
+#             rety_+=1
+#             print(f'opening status information tab: {rety_}')
+#     rety_=0
+#     while rety_<12:
+#         try:
+#             WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//span[contains(text(),"SMS Settings")]/ancestor::div[@class="menuHdr"]'))).click()
+#             break
+#         except:
+#             rety_+=1
+#             print(f'opening Sms Settings tab: {rety_}')
+#     driver.switch_to.default_content()
+
+
+# # === Clear counts for all ports ===
+# def clear_all_counts():
+#     try:
+#         driver.switch_to.default_content()
+#     except:
+#         pass
+#     print("🧹 Clearing all port counts...")
+#     switch_to_frm()
+#     switch_left_()
+#     clicker_('//li[contains(.,"SMS Statistics")]')
+
+#     driver.switch_to.default_content()
+#     switch_to_frm()
+#     switch_right_()
+#     clicker_('//input[@type="checkbox" and contains(@onclick,"changeAll")]')
+#     time.sleep(random.uniform(0.05, 0.2))
+#     try:
+#         try:
+#             clicker_('(//input[@value="Clear Data"])[1]') 
+#         except:        
+#             clicker_('(//input[@value="Clear Data"])[2]')
+#         WebDriverWait(driver, 3).until(EC.alert_is_present())
+#         driver.switch_to.alert.accept()
+#     except:
+#         print("⚠️ Clear alert not found.")
+#     print("✅ All port counts cleared.")
+
+# def login_again_():
+#     username_input=WebDriverWait(driver,10).until(EC.presence_of_element_located((By.XPATH, '//input[@id="accountID"]')))
+#     username_input.click()
+#     time.sleep(0.3)
+#     username_input.send_keys('root')
+#     time.sleep(0.5)
+#     username_input.send_keys(Keys.TAB)
+#     time.sleep(0.3)
+#     retr_y=1
+#     while retr_y<3:
+#         try:
+#             password_input=WebDriverWait(driver,10).until(EC.presence_of_element_located((By.XPATH, '//input[@id="passwordID"]')))
+#             password_input.click()
+#             time.sleep(0.4)
+#             password_input.send_keys('root1234')
+#             break
+#         except:
+#             retr_y+=1
+#             time.sleep(1)
+#     WebDriverWait(driver,10).until(EC.presence_of_element_located((By.XPATH, '//div[@id="btnLoginID"]'))).click()
+
+# def login_watcher():
+#         try:
+#                 driver.switch_to.default_content()
+#                 if len(driver.find_elements(By.XPATH, '//input[@id="accountID"]')) > 0:
+#                     print("⚠️ Login expired! Attempting to log in again...")
+#                     login_again_()
+#                     open_tabs()
+#                     print("✅ Logged in successfully.")
+#         except:
+#             pass  
+
+# # === Initialization ===
+# print("🚀 Starting GOIP Automation Bot")
+# print(driver.title)
+# driver.refresh()
+# time.sleep(3)
+# try:
+#     open_tabs()
+# except:
+#     try:
+#         login_watcher()
+#     except:
+#         pass
+# print("🔁 Monitoring ports continuously...")
+# # LAST_MAX_PER_HOUR = None
+# def get_next_limit():
+#     global LAST_MAX_PER_HOUR
+
+#     choices = list(range(MIN_PER_HOUR, MAX_PER_HOUR + 1))
+
+#     if LAST_MAX_PER_HOUR in choices:
+#         choices.remove(LAST_MAX_PER_HOUR)
+
+#     next_limit = random.choice(choices)
+#     LAST_MAX_PER_HOUR = next_limit
+
+#     return next_limit
+# # Track already printed ports to avoid repeated prints
+# printed_disabled_ports = set()
+# printed_restart_ports = set()
+
+# LAST_MAX_PER_HOUR=None
+# i__=0
+# while True:
+#     i__+=1
+#     try:
+#         now = time.time()
+
+#         # =====================================================
+#         # 1️⃣ NEW HOURLY RANDOM LIMIT (FIRST)
+#         # =====================================================
+#         if now - last_limit_update >= COOLDOWN_DURATION:
+#             MAX_PER_HOUR = random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+
+#             if LAST_MAX_PER_HOUR is not None:
+#                 while LAST_MAX_PER_HOUR == MAX_PER_HOUR:
+#                     MAX_PER_HOUR = random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+
+#             LAST_MAX_PER_HOUR = MAX_PER_HOUR
+#             last_limit_update = now
+
+#             print(f"🕐 New hourly random limit set to: {MAX_PER_HOUR}")
+
+#         # =====================================================
+#         # 2️⃣ READ SMS STATISTICS
+#         # =====================================================
+        
+#         driver.switch_to.default_content()
+#         if i__>1:
+#             switch_to_frm()
+#             switch_left_()
+#             clicker_('//li[contains(.,"SMS Statistics")]')
+#             driver.switch_to.default_content()
+#         switch_to_frm()
+#         switch_right_()
+
+#         rety_ = 0
+#         while rety_ < 3:
+#             try:
+#                 clicker_('//input[@value="Refresh"]')
+#                 break
+#             except:
+#                 rety_ += 1
+
+#         rey = 0
+#         while rey < 2:
+#             try:
+#                 sent_ok_ports = WebDriverWait(driver, 1).until(
+#                     EC.presence_of_all_elements_located(
+#                         (By.XPATH, '(//tbody//tr[not(contains(.,"Total"))])/td[7]')
+#                     )
+#                 )
+#                 break
+#             except:
+#                 rey += 1
+
+#         # =====================================================
+#         # 3️⃣ DISABLE PORTS EXCEEDING LIMIT
+#         # =====================================================
+#         ports_to_disable = []
+#         for i, port in enumerate(sent_ok_ports, start=1):
+#             try:
+#                 count = int(port.text.strip())
+#                 if count >= MAX_PER_HOUR and i not in disabled_ports:
+#                     ports_to_disable.append(i)
+#             except:
+#                 pass
+
+#         if ports_to_disable:
+#             disable_ports(ports_to_disable)
+#             for p in ports_to_disable:
+#                 disabled_ports[p] = now
+
+#             new_ports = [p for p in ports_to_disable if p not in printed_disabled_ports]
+#             if new_ports:
+#                 print(f"📉 Tracking disabled ports: {', '.join(map(str, new_ports))}")
+#                 printed_disabled_ports.update(new_ports)
+#         else:
+#             print("✅ All ports OK — monitoring...")
+
+#         # =====================================================
+#         # 4️⃣ RESTART COOLDOWN IF STILL SENDING
+#         # =====================================================
+#         if disabled_ports:
+#             sent_ok_ports = WebDriverWait(driver, 1).until(
+#                 EC.presence_of_all_elements_located(
+#                     (By.XPATH, '(//tbody//tr[not(contains(.,"Total"))])/td[7]')
+#                 )
+#             )
+
+#             ports_restart_cooldown = []
+#             for idx, cell in enumerate(sent_ok_ports, start=1):
+#                 try:
+#                     count = int(cell.text.strip())
+#                 except:
+#                     count = 0
+
+#                 if idx in disabled_ports and count >= MAX_PER_HOUR:
+#                     disabled_ports[idx] = now
+#                     ports_restart_cooldown.append((idx, count))
+
+#             new_restart_ports = [
+#                 (p, c) for p, c in ports_restart_cooldown
+#                 if p not in printed_restart_ports
+#             ]
+
+#             if new_restart_ports:
+#                 print("🕐 Restarting cooldown for ports: " +
+#                       ", ".join(f"{p}→{c}" for p, c in new_restart_ports))
+#                 for p, _ in new_restart_ports:
+#                     printed_restart_ports.add(p)
+
+#         # =====================================================
+#         # 5️⃣ COOLDOWN EXPIRATION → ENABLE PORTS
+#         # =====================================================
+#         ports_to_enable = []
+
+#         for port, disabled_time in list(disabled_ports.items()):
+#             if now - disabled_time >= COOLDOWN_DURATION:
+#                 ports_to_enable.append(port)
+
+#         if ports_to_enable:
+#             print(f"🔄 Cooldown expired — enabling ports: {ports_to_enable}")
+#             if enable_all_ports(ports_to_enable):
+#                 for p in ports_to_enable:
+#                     disabled_ports.pop(p, None)
+
+#                 printed_disabled_ports.difference_update(ports_to_enable)
+#                 printed_restart_ports.difference_update(ports_to_enable)
+#             else:
+#                 print("❌ Failed to enable these ports, will retry later.")
+
+#     except Exception as e:
+#         # print(f"❌ An error occurred: {str(e)}")
+#         login_watcher()
+#         pass
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+import time
+import random
+import traceback
+from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
+from selenium.webdriver.common.keys import Keys
+import threading
+
+chrome_options = webdriver.ChromeOptions()
+chrome_options.add_experimental_option('debuggerAddress', 'localhost:9235')
+driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=chrome_options)
+
+def clicker_(xpathe, timeout=15):
+    """Click an element using XPath"""
+    ele_ = WebDriverWait(driver, timeout).until(EC.element_to_be_clickable((By.XPATH, xpathe)))
+    ele_.click()
+
+def switch_to_frm(timeout=10):
+    try:
+        frame_element = WebDriverWait(driver, timeout).until(EC.presence_of_element_located((By.XPATH, '//iframe')))
+        driver.switch_to.frame(frame_element)
+        return True
+    except Exception:
+        print("switch_to_frm failed:")
+        raise  
+
+def switch_left_(timeout=3):
+    try:
+        WebDriverWait(driver, timeout).until(EC.frame_to_be_available_and_switch_to_it((By.NAME, 'left')))
+    except Exception:
+        raise  
+
+def switch_right_(timeout=3):
+    try:
+        WebDriverWait(driver, timeout).until(EC.frame_to_be_available_and_switch_to_it((By.NAME, 'right')))
+        # return True
+    except Exception:
+        print("switch_right_ failed:")
+        raise  
+
+# === Parameters ===
+MIN_PER_HOUR=23
+MAX_PER_HOUR_RANGE=24                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+MAX_PER_HOUR=random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+COOLDOWN_DURATION = 20
+last_limit_update = time.time() 
+disabled_ports = {}     
+
+# === Enable all ports (list) ===
+def enable_all_ports(ports):
+    print(f"🟢 Enabling ports: {ports}")
+    if not ports:
+        print("⚠️ No ports to enable.")
+        return False
+    retries = 3
+    for attempt in range(1, retries + 1):
+        try:
+            driver.switch_to.default_content()
+            switch_to_frm()
+            switch_left_()
+
+            clicker_('(//li[contains(.,"Port Settings")])[last()]')
+
+            driver.switch_to.default_content()
+            switch_to_frm()
+            switch_right_()
+            select_ports_js(ports)
+            # Enable
+            try:
+                clicker_('(//input[@value="Enabled"])[1]') 
+            except:
+                clicker_('(//input[@value="Enabled"])[2]')
+
+            print(f"✅ Successfully enabled ports {ports} on attempt {attempt}")
+            return True
+        except Exception:
+            print(f"❌ Error on attempt {attempt} while enabling ports:")
+ 
+    print("❌ Failed to enable ports after retries.")
+    return False
+def select_ports_js(ports):
+    driver.execute_script("""
+    let rows = document.querySelectorAll(
+      '#ID_TabGoipSmsPortAttrs tbody tr'
+    );
+    arguments[0].forEach(idx => {
+        let cb = rows[idx - 1].querySelector('input[type="checkbox"]');
+        if (cb && !cb.checked) {
+            cb.checked = true;
+            cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+    """, ports)
+
+def disable_ports(ports):
+    print(f"🚫 Disabling ports: {ports}")
+    driver.switch_to.default_content()
+    switch_to_frm()
+    switch_left_()
+    clicker_('(//li[contains(.,"Port Settings")])[last()]')
+
+    driver.switch_to.default_content()
+    switch_to_frm()
+    switch_right_()
+    select_ports_js(ports)
+    clicker_('(//input[@value="Disabled"])[last()]')
+    print(f"⏸️ Ports disabled: {ports}")
+   
+
+def open_tabs():
+    try:
+        driver.switch_to.default_content()
+    except:
+        pass
+    switch_to_frm()
+    switch_left_()
+    rety_=0
+    while rety_<12:
+        try:
+            WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//span[contains(text(),"Status Information")]/ancestor::div[@class="menuHdr"]'))).click()
+            # time.sleep(1)
+            WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//li[contains(.,"SMS Statistics")]'))).click()
+            break
+        except:
+            rety_+=1
+            print(f'opening status information tab: {rety_}')
+    rety_=0
+    while rety_<12:
+        try:
+            WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.XPATH, '//span[contains(text(),"SMS Settings")]/ancestor::div[@class="menuHdr"]'))).click()
+            break
+        except:
+            rety_+=1
+            print(f'opening Sms Settings tab: {rety_}')
+    driver.switch_to.default_content()
+
+
+# === Clear counts for all ports ===
+def clear_all_counts():
+    try:
+        driver.switch_to.default_content()
+    except:
+        pass
+    print("🧹 Clearing all port counts...")
+    switch_to_frm()
+    switch_left_()
+    clicker_('//li[contains(.,"SMS Statistics")]')
+
+    driver.switch_to.default_content()
+    switch_to_frm()
+    switch_right_()
+    clicker_('//input[@type="checkbox" and contains(@onclick,"changeAll")]')
+    # time.sleep(random.uniform(0.05, 0.2))
+    try:
+        try:
+            clicker_('(//input[@value="Clear Data"])[1]') 
+        except:        
+            clicker_('(//input[@value="Clear Data"])[2]')
+        WebDriverWait(driver, 3).until(EC.alert_is_present())
+        driver.switch_to.alert.accept()
+    except:
+        print("⚠️ Clear alert not found.")
+    print("✅ All port counts cleared.")
+
+def login_again_():
+    username_input=WebDriverWait(driver,10).until(EC.presence_of_element_located((By.XPATH, '//input[@id="accountID"]')))
+    username_input.click()
+    # time.sleep(0.3)
+    username_input.send_keys('root')
+    time.sleep(0.5)
+    username_input.send_keys(Keys.TAB)
+    time.sleep(0.3)
+    retr_y=1
+    while retr_y<3:
+        try:
+            password_input=WebDriverWait(driver,10).until(EC.presence_of_element_located((By.XPATH, '//input[@id="passwordID"]')))
+            password_input.click()
+            # time.sleep(0.4)
+            password_input.send_keys('root1234')
+            break
+        except:
+            retr_y+=1
+            time.sleep(0.4)
+    WebDriverWait(driver,10).until(EC.presence_of_element_located((By.XPATH, '//div[@id="btnLoginID"]'))).click()
+
+def login_watcher():
+        try:
+                driver.switch_to.default_content()
+                if len(driver.find_elements(By.XPATH, '//input[@id="accountID"]')) > 0:
+                    print("⚠️ Login expired! Attempting to log in again...")
+                    login_again_()
+                    open_tabs()
+                    print("✅ Logged in successfully.")
+        except:
+            pass  
+
+# === Initialization ===
+print("🚀 Starting GOIP Automation Bot")
+print(driver.title)
+driver.refresh()
+time.sleep(3)
+try:
+    open_tabs()
+except:
+    try:
+        login_watcher()
+    except:
+        pass
+print("🔁 Monitoring ports continuously...")
+# LAST_MAX_PER_HOUR = None
+def get_next_limit():
+    global LAST_MAX_PER_HOUR
+
+    choices = list(range(MIN_PER_HOUR, MAX_PER_HOUR + 1))
+
+    if LAST_MAX_PER_HOUR in choices:
+        choices.remove(LAST_MAX_PER_HOUR)
+
+    next_limit = random.choice(choices)
+    LAST_MAX_PER_HOUR = next_limit
+
+    return next_limit
+# Track already printed ports to avoid repeated prints
+printed_disabled_ports = set()
+printed_restart_ports = set()
+
+LAST_MAX_PER_HOUR=None
+# i__=0
+# while True:
+#     i__+=1
+#     try:
+#         now = time.time()
+
+#         # =====================================================
+#         # 1️⃣ NEW HOURLY RANDOM LIMIT (FIRST)
+#         # =====================================================
+#         if now - last_limit_update >= COOLDOWN_DURATION:
+#             MAX_PER_HOUR = random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+
+#             if LAST_MAX_PER_HOUR is not None:
+#                 while LAST_MAX_PER_HOUR == MAX_PER_HOUR:
+#                     MAX_PER_HOUR = random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+
+#             LAST_MAX_PER_HOUR = MAX_PER_HOUR
+#             last_limit_update = now
+
+#             print(f"🕐 New hourly random limit set to: {MAX_PER_HOUR}")
+
+#         # =====================================================
+#         # 2️⃣ READ SMS STATISTICS
+#         # =====================================================
+        
+#         driver.switch_to.default_content()
+#         if i__>1:
+#             switch_to_frm()
+#             switch_left_()
+#             clicker_('//li[contains(.,"SMS Statistics")]')
+#             driver.switch_to.default_content()
+#         switch_to_frm()
+#         switch_right_()
+
+#         rety_ = 0
+#         while rety_ < 3:
+#             try:
+#                 clicker_('//input[@value="Refresh"]')
+#                 break
+#             except:
+#                 rety_ += 1
+
+#         rey = 0
+#         while rey < 2:
+#             try:
+#                 sent_ok_ports = WebDriverWait(driver, 1).until(
+#                     EC.presence_of_all_elements_located(
+#                         (By.XPATH, '(//tbody//tr[not(contains(.,"Total"))])/td[7]')
+#                     )
+#                 )
+#                 break
+#             except:
+#                 rey += 1
+
+#         # =====================================================
+#         # 3️⃣ DISABLE PORTS EXCEEDING LIMIT
+#         # =====================================================
+#         ports_to_disable = []
+#         for i, port in enumerate(sent_ok_ports, start=1):
+#             try:
+#                 count = int(port.text.strip())
+#                 if count >= MAX_PER_HOUR and i not in disabled_ports:
+#                     ports_to_disable.append(i)
+#             except:
+#                 pass
+
+#         if ports_to_disable:
+#             disable_ports(ports_to_disable)
+#             for p in ports_to_disable:
+#                 disabled_ports[p] = now
+
+#             new_ports = [p for p in ports_to_disable if p not in printed_disabled_ports]
+#             if new_ports:
+#                 print(f"📉 Tracking disabled ports: {', '.join(map(str, new_ports))}")
+#                 printed_disabled_ports.update(new_ports)
+#         else:
+#             print("✅ All ports OK — monitoring...")
+
+#         # =====================================================
+#         # 4️⃣ RESTART COOLDOWN IF STILL SENDING
+#         # =====================================================
+#         if disabled_ports:
+#             sent_ok_ports = WebDriverWait(driver, 1).until(
+#                 EC.presence_of_all_elements_located(
+#                     (By.XPATH, '(//tbody//tr[not(contains(.,"Total"))])/td[7]')
+#                 )
+#             )
+
+#             ports_restart_cooldown = []
+#             for idx, cell in enumerate(sent_ok_ports, start=1):
+#                 try:
+#                     count = int(cell.text.strip())
+#                 except:
+#                     count = 0
+
+#                 if idx in disabled_ports and count >= MAX_PER_HOUR:
+#                     disabled_ports[idx] = now
+#                     ports_restart_cooldown.append((idx, count))
+
+#             new_restart_ports = [
+#                 (p, c) for p, c in ports_restart_cooldown
+#                 if p not in printed_restart_ports
+#             ]
+
+#             if new_restart_ports:
+#                 print("🕐 Restarting cooldown for ports: " +
+#                       ", ".join(f"{p}→{c}" for p, c in new_restart_ports))
+#                 for p, _ in new_restart_ports:
+#                     printed_restart_ports.add(p)
+
+#         # =====================================================
+#         # 5️⃣ COOLDOWN EXPIRATION → ENABLE PORTS
+#         # =====================================================
+#         ports_to_enable = []
+
+#         for port, disabled_time in list(disabled_ports.items()):
+#             if now - disabled_time >= COOLDOWN_DURATION:
+#                 ports_to_enable.append(port)
+
+#         if ports_to_enable:
+#             print(f"🔄 Cooldown expired — enabling ports: {ports_to_enable}")
+#             if enable_all_ports(ports_to_enable):
+#                 for p in ports_to_enable:
+#                     disabled_ports.pop(p, None)
+
+#                 printed_disabled_ports.difference_update(ports_to_enable)
+#                 printed_restart_ports.difference_update(ports_to_enable)
+#             else:
+#                 print("❌ Failed to enable these ports, will retry later.")
+
+#     except Exception as e:
+#         login_watcher()
+#         pass
+i__=0
+while True:
+    i__+=1
+    try:
+        now = time.time()
+
+        # =====================================================
+        # 1️⃣ NEW HOURLY RANDOM LIMIT (FIRST)
+        # =====================================================
+        if now - last_limit_update >= COOLDOWN_DURATION:
+            MAX_PER_HOUR = random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+
+            if LAST_MAX_PER_HOUR is not None:
+                while LAST_MAX_PER_HOUR == MAX_PER_HOUR:
+                    MAX_PER_HOUR = random.randint(MIN_PER_HOUR, MAX_PER_HOUR_RANGE)
+
+            LAST_MAX_PER_HOUR = MAX_PER_HOUR
+            last_limit_update = now
+
+            print(f"🕐 New hourly random limit set to: {MAX_PER_HOUR}")
+
+        # =====================================================
+        # 2️⃣ READ SMS STATISTICS
+        # =====================================================
+        
+        driver.switch_to.default_content()
+        if i__>1:
+            switch_to_frm()
+            switch_left_()
+            clicker_('//li[contains(.,"SMS Statistics")]')
+            driver.switch_to.default_content()
+
+        switch_to_frm()
+        switch_right_()
+
+        rety_ = 0
+        while rety_ < 3:
+            try:
+                clicker_('//input[@value="Refresh"]')
+                break
+            except:
+                rety_ += 1
+
+        # 🚀 OPTIMIZED: Get all counts in one JS call
+        counts = driver.execute_script("""
+        let results = [];
+        let rows = document.querySelectorAll("tbody tr");
+
+        rows.forEach(row => {
+            if (!row.innerText.includes("Total")) {
+                let cells = row.querySelectorAll("td");
+                if (cells.length >= 7) {
+                    let value = parseInt(cells[6].innerText.trim());
+                    results.push(isNaN(value) ? 0 : value);
+                }
+            }
+        });
+
+        return results;
+        """)
+        print("DEBUG COUNTS:", counts)
+        print("CURRENT LIMIT:", MAX_PER_HOUR)
+        # =====================================================
+        # 3️⃣ DISABLE PORTS EXCEEDING LIMIT
+        # =====================================================
+        ports_to_disable = []
+
+        for i, count in enumerate(counts, start=1):
+            if count >= MAX_PER_HOUR and i not in disabled_ports:
+                ports_to_disable.append(i)
+
+        if ports_to_disable:
+            disable_ports(ports_to_disable)
+            for p in ports_to_disable:
+                disabled_ports[p] = now
+
+            new_ports = [p for p in ports_to_disable if p not in printed_disabled_ports]
+            if new_ports:
+                print(f"📉 Tracking disabled ports: {', '.join(map(str, new_ports))}")
+                printed_disabled_ports.update(new_ports)
+        else:
+            print("✅ All ports OK — monitoring...")
+
+        # =====================================================
+        # 4️⃣ RESTART COOLDOWN IF STILL SENDING
+        # =====================================================
+        if disabled_ports:
+
+            # 🚀 OPTIMIZED: Reuse fresh JS read instead of WebDriverWait
+            counts = driver.execute_script("""
+                let rows = document.querySelectorAll('#ID_TabGoipSmsPortAttrs tbody tr');
+                let results = [];
+
+                rows.forEach(row => {
+                    if (!row.innerText.includes("Total")) {
+                        let cell = row.querySelector("td:nth-child(7)");
+                        if (cell) {
+                            let value = parseInt(cell.innerText.trim());
+                            results.push(isNaN(value) ? 0 : value);
+                        }
+                    }
+                });
+
+                return results;
+            """)
+
+            ports_restart_cooldown = []
+
+            for idx, count in enumerate(counts, start=1):
+
+                if idx in disabled_ports and count >= MAX_PER_HOUR:
+                    disabled_ports[idx] = now
+                    ports_restart_cooldown.append((idx, count))
+
+            new_restart_ports = [
+                (p, c) for p, c in ports_restart_cooldown
+                if p not in printed_restart_ports
+            ]
+
+            if new_restart_ports:
+                print("🕐 Restarting cooldown for ports: " +
+                      ", ".join(f"{p}→{c}" for p, c in new_restart_ports))
+                for p, _ in new_restart_ports:
+                    printed_restart_ports.add(p)
+
+        # =====================================================
+        # 5️⃣ COOLDOWN EXPIRATION → ENABLE PORTS
+        # =====================================================
+        ports_to_enable = []
+
+        for port, disabled_time in list(disabled_ports.items()):
+            if now - disabled_time >= COOLDOWN_DURATION:
+                ports_to_enable.append(port)
+
+        if ports_to_enable:
+            print(f"🔄 Cooldown expired — enabling ports: {ports_to_enable}")
+            if enable_all_ports(ports_to_enable):
+                for p in ports_to_enable:
+                    disabled_ports.pop(p, None)
+
+                printed_disabled_ports.difference_update(ports_to_enable)
+                printed_restart_ports.difference_update(ports_to_enable)
+            else:
+                print("❌ Failed to enable these ports, will retry later.")
+
+    except Exception as e:
+        login_watcher()
+        pass
